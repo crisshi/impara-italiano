@@ -11871,14 +11871,26 @@
 
 
   .chip.on{background:var(--terracotta);border-color:var(--terracotta);color:#fff;}
-  .chip-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:0 0 100%;width:100%;padding-top:10px;margin-top:2px;border-top:1px dashed var(--line);}
+  .chip-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex:0 0 100%;width:100%;padding-top:10px;margin-top:2px;border-top:1px dashed var(--line);}
   .diff-lab{font-size:12px;font-weight:700;color:var(--ink-soft);letter-spacing:.08em;margin-right:2px;}
-  .dchip{padding:6px 13px;border-radius:999px;font-size:12px;font-weight:600;background:var(--white);border:1.5px dashed var(--line);color:var(--ink-soft);cursor:pointer;user-select:none;transition:all .15s;white-space:nowrap;}
-  .dchip:hover{border-color:var(--olive);color:var(--olive-deep);}
-  .dchip.on{background:var(--olive-deep);border-color:var(--olive-deep);border-style:solid;color:#fff;}
-  .dchip .cnt{opacity:.62;font-weight:600;margin-left:4px;font-size:11px;}
-  .dchip.on .cnt{opacity:.85;}
-  .dchip .dstar{letter-spacing:-1px;}
+  .dd{position:relative;}
+  .dd-btn{display:inline-flex;align-items:center;gap:8px;min-width:158px;padding:5px 9px 5px 7px;border:1.5px solid var(--line);border-radius:10px;background:var(--white);cursor:pointer;font-family:inherit;transition:border-color .15s,box-shadow .15s;}
+  .dd-btn:hover{border-color:var(--olive);}
+  .dd.open .dd-btn{border-color:var(--olive-deep);box-shadow:0 0 0 3px rgba(110,116,67,.12);}
+  .dd-val{display:inline-flex;align-items:center;}
+  .dd-caret{width:12px;height:12px;margin-left:auto;color:var(--ink-soft);transition:transform .18s;flex:0 0 auto;}
+  .dd.open .dd-caret{transform:rotate(180deg);}
+  .dd-pop{position:absolute;left:0;top:calc(100% + 7px);z-index:80;display:none;width:214px;padding:6px;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 38px rgba(58,46,38,.18);}
+  .dd.open .dd-pop{display:block;}
+  .dd.up .dd-pop{top:auto;bottom:calc(100% + 7px);}
+  .dd-opt{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px;cursor:pointer;}
+  .dd-opt:hover{background:#FAF4E7;}
+  .dd-opt.sel{background:#F3EFDF;}
+  .dd-opt .cnt{margin-left:auto;font-size:11px;color:var(--ink-soft);opacity:.75;font-variant-numeric:tabular-nums;}
+  .pill{display:inline-flex;align-items:center;justify-content:center;min-width:78px;padding:4px 10px;border-radius:999px;font-size:13px;line-height:1.05;letter-spacing:-.5px;color:#C98A16;font-weight:700;text-shadow:0 1px 0 #FFF6DF;}
+  .pill.all{letter-spacing:0;font-size:12px;color:var(--ink-soft);background:#F1ECE0;text-shadow:none;font-weight:600;}
+  .pill.p1{background:#E7E6FA;}.pill.p2{background:#FBEAD8;}.pill.p3{background:#DBEDF8;}
+  .pill.p4{background:#FBF0CB;}.pill.p5{background:#DBF0E5;}.pill.p6{background:#FADFE5;}
 
 
 
@@ -62005,10 +62017,21 @@ function viewHome(){
         ${ths.map(t=>`<span class="chip" data-f="${esc(t)}">${THEMES[t]?.e||''} ${esc(t)}</span>`).join('')}
         <div class="chip-row" id="diffRow">
           <span class="diff-lab">难度</span>
-          <span class="dchip on" data-d="all">全部难度</span>
-          <span class="dchip" data-d="1"><span class="dstar">★–★★</span> 入门</span>
-          <span class="dchip" data-d="2"><span class="dstar">★★★–★★★★</span> 进阶</span>
-          <span class="dchip" data-d="3"><span class="dstar">★★★★★–★★★★★★</span> 挑战</span>
+          <div class="dd" id="diffDD">
+            <button type="button" class="dd-btn" id="diffBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span class="dd-val" id="diffVal"><span class="pill all">全部难度</span></span>
+              <svg class="dd-caret" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.4 4.6L6 8.1l3.6-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="dd-pop" id="diffPop" role="listbox" aria-label="按难度筛选">
+              <div class="dd-opt sel" data-d="all" role="option"><span class="pill all">全部难度</span><span class="cnt"></span></div>
+              <div class="dd-opt" data-d="1" role="option"><span class="pill p1">★</span><span class="cnt"></span></div>
+              <div class="dd-opt" data-d="2" role="option"><span class="pill p2">★★</span><span class="cnt"></span></div>
+              <div class="dd-opt" data-d="3" role="option"><span class="pill p3">★★★</span><span class="cnt"></span></div>
+              <div class="dd-opt" data-d="4" role="option"><span class="pill p4">★★★★</span><span class="cnt"></span></div>
+              <div class="dd-opt" data-d="5" role="option"><span class="pill p5">★★★★★</span><span class="cnt"></span></div>
+              <div class="dd-opt" data-d="6" role="option"><span class="pill p6">★★★★★★</span><span class="cnt"></span></div>
+            </div>
+          </div>
         </div>
 
 
@@ -62971,33 +62994,54 @@ function viewHome(){
 
   let curDiff='all';
   let diffFilled=false;
-  const diffObs=new MutationObserver(fillDiffCnt);
+  function diffStars(k){ return '★'.repeat(Number(k)); }
+  function closeDiff(){ const dd=document.getElementById('diffDD'); if(dd) dd.classList.remove('open'); const b=document.getElementById('diffBtn'); if(b) b.setAttribute('aria-expanded','false'); }
+  function setDiff(k){
+    curDiff=k;
+    document.querySelectorAll('#diffPop .dd-opt').forEach(x=>x.classList.toggle('sel', x.dataset.d===k));
+    const v=document.getElementById('diffVal');
+    if(v) v.innerHTML = k==='all' ? '<span class="pill all">全部难度</span>' : '<span class="pill p'+k+'">'+diffStars(k)+'</span>';
+    closeDiff();
+    if(typeof applyFilter==='function') applyFilter();
+  }
   function fillDiffCnt(){
     if(diffFilled) return;
-    const cs=document.querySelectorAll('#toolbar .dchip');
-    if(!cs.length) return;
-    for(const c of cs){
-      if(c.querySelector('.cnt')) continue;
-      const k=c.dataset.d;
+    const opts=document.querySelectorAll('#toolbar .dd-opt');
+    if(!opts.length) return;
+    for(const o of opts){
+      const k=o.dataset.d;
       let n=0;
-      EPS.forEach(e=>{ if(k==='all'||(k==='1'?e.diff<=2:(k==='2'?(e.diff===3||e.diff===4):e.diff>=5))) n++; });
-      c.insertAdjacentHTML('beforeend','<span class="cnt">'+n+'</span>');
+      EPS.forEach(e=>{ if(k==='all'||e.diff===Number(k)) n++; });
+      const box=o.querySelector('.cnt');
+      if(box) box.textContent=n;
     }
     diffFilled=true;
-    try{ diffObs.disconnect(); }catch(err){}
   }
-  diffObs.observe(document.documentElement,{childList:true,subtree:true});
-  document.addEventListener('DOMContentLoaded',fillDiffCnt);
   document.addEventListener('click',ev=>{
     const t=ev.target;
-    const c=(t&&t.closest)?t.closest('#toolbar .dchip'):null;
-    if(!c) return;
-    document.querySelectorAll('#toolbar .dchip').forEach(x=>x.classList.remove('on'));
-    c.classList.add('on');
-    curDiff=c.dataset.d;
-    applyFilter();
+    if(!t||!t.closest) return;
+    const dd=document.getElementById('diffDD');
+    if(!dd) return;
+    if(t.closest('#diffBtn')){
+      const open=!dd.classList.contains('open');
+      dd.classList.toggle('open', open);
+      document.getElementById('diffBtn').setAttribute('aria-expanded', open?'true':'false');
+      if(open){
+        const pp=document.getElementById('diffPop');
+        const r=pp.getBoundingClientRect();
+        dd.classList.toggle('up', r.bottom > window.innerHeight - 8);
+      }else{ dd.classList.remove('up'); }
+      return;
+    }
+    const o=t.closest('#diffPop .dd-opt');
+    if(o){ setDiff(o.dataset.d); return; }
+    if(!t.closest('#diffDD')) closeDiff();
   });
+  document.addEventListener('keydown',ev=>{ if(ev.key==='Escape') closeDiff(); });
+  document.addEventListener('DOMContentLoaded',fillDiffCnt);
+  setTimeout(fillDiffCnt,0);
   fillDiffCnt();
+
 
 function applyFilter(){
 
@@ -63160,7 +63204,7 @@ function applyFilter(){
 
 
     const okT=f==='all'||ep.theme===f;
-    const okD=curDiff==='all'||(curDiff==='1'?ep.diff<=2:(curDiff==='2'?(ep.diff===3||ep.diff===4):ep.diff>=5));
+    const okD=curDiff==='all'||ep.diff===Number(curDiff);
 
 
 
