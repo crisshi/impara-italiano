@@ -11871,6 +11871,14 @@
 
 
   .chip.on{background:var(--terracotta);border-color:var(--terracotta);color:#fff;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:0 0 100%;width:100%;padding-top:10px;margin-top:2px;border-top:1px dashed var(--line);}
+  .diff-lab{font-size:12px;font-weight:700;color:var(--ink-soft);letter-spacing:.08em;margin-right:2px;}
+  .dchip{padding:6px 13px;border-radius:999px;font-size:12px;font-weight:600;background:var(--white);border:1.5px dashed var(--line);color:var(--ink-soft);cursor:pointer;user-select:none;transition:all .15s;white-space:nowrap;}
+  .dchip:hover{border-color:var(--olive);color:var(--olive-deep);}
+  .dchip.on{background:var(--olive-deep);border-color:var(--olive-deep);border-style:solid;color:#fff;}
+  .dchip .cnt{opacity:.62;font-weight:600;margin-left:4px;font-size:11px;}
+  .dchip.on .cnt{opacity:.85;}
+  .dchip .dstar{letter-spacing:-1px;}
 
 
 
@@ -61995,6 +62003,13 @@ function viewHome(){
 
 
         ${ths.map(t=>`<span class="chip" data-f="${esc(t)}">${THEMES[t]?.e||''} ${esc(t)}</span>`).join('')}
+        <div class="chip-row" id="diffRow">
+          <span class="diff-lab">难度</span>
+          <span class="dchip on" data-d="all">全部难度</span>
+          <span class="dchip" data-d="1"><span class="dstar">★–★★</span> 入门</span>
+          <span class="dchip" data-d="2"><span class="dstar">★★★–★★★★</span> 进阶</span>
+          <span class="dchip" data-d="3"><span class="dstar">★★★★★–★★★★★★</span> 挑战</span>
+        </div>
 
 
 
@@ -62954,6 +62969,36 @@ function viewHome(){
 
 
 
+  let curDiff='all';
+  let diffFilled=false;
+  const diffObs=new MutationObserver(fillDiffCnt);
+  function fillDiffCnt(){
+    if(diffFilled) return;
+    const cs=document.querySelectorAll('#toolbar .dchip');
+    if(!cs.length) return;
+    for(const c of cs){
+      if(c.querySelector('.cnt')) continue;
+      const k=c.dataset.d;
+      let n=0;
+      EPS.forEach(e=>{ if(k==='all'||(k==='1'?e.diff<=2:(k==='2'?(e.diff===3||e.diff===4):e.diff>=5))) n++; });
+      c.insertAdjacentHTML('beforeend','<span class="cnt">'+n+'</span>');
+    }
+    diffFilled=true;
+    try{ diffObs.disconnect(); }catch(err){}
+  }
+  diffObs.observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',fillDiffCnt);
+  document.addEventListener('click',ev=>{
+    const t=ev.target;
+    const c=(t&&t.closest)?t.closest('#toolbar .dchip'):null;
+    if(!c) return;
+    document.querySelectorAll('#toolbar .dchip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on');
+    curDiff=c.dataset.d;
+    applyFilter();
+  });
+  fillDiffCnt();
+
 function applyFilter(){
 
 
@@ -63115,6 +63160,7 @@ function applyFilter(){
 
 
     const okT=f==='all'||ep.theme===f;
+    const okD=curDiff==='all'||(curDiff==='1'?ep.diff<=2:(curDiff==='2'?(ep.diff===3||ep.diff===4):ep.diff>=5));
 
 
 
@@ -63178,7 +63224,7 @@ function applyFilter(){
 
 
 
-    card.style.display=(okT&&okQ)?'':'none';
+    card.style.display=(okT&&okQ&&okD)?'':'none';
 
 
 
