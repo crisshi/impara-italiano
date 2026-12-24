@@ -75966,7 +75966,7 @@ function renderIt(txt,vocab){
 
 
 
-  const kwRe=kws.length?new RegExp('(?<![A-Za-z0-9àèéìòùÀÈÉÌÒÙ\'])((?:'+kws.map(k=>esc_re(k)).join('|')+')[.,;:!?…]*)(?![A-Za-z0-9àèéìòùÀÈÉÌÒÙ\'])','gi'):null;
+  const kwRe=kws.length?new RegExp('(?<![A-Za-z0-9àèéìòùÀÈÉÌÒÙ])((?:'+kws.map(k=>esc_re(k)).join('|')+')[.,;:!?…]*)(?![A-Za-z0-9àèéìòùÀÈÉÌÒÙ])','gi'):null;
 
 
 
