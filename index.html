@@ -19026,6 +19026,43 @@
 
 
 
+/* ===== 跟读条（测试版） ===== */
+.ra-box{margin:14px 0 4px;padding:13px 14px 11px;border:1px dashed #DCC9A8;border-radius:14px;
+  background:linear-gradient(180deg,#FFFDF8 0%,#FBF4E7 100%);box-shadow:0 1px 0 rgba(58,46,38,.04) inset}
+.ra-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;flex-wrap:wrap}
+.ra-tag{font-size:12px;font-weight:700;letter-spacing:.04em;color:#8F3F1F;background:#F6E2D2;
+  border:1px solid #EBC9AE;border-radius:999px;padding:3px 9px}
+.ra-tip{font-size:12px;color:#8A7663}
+.ra-tip.warn{color:#B4582E;font-weight:600}
+.ra-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ra-mic{display:inline-flex;align-items:center;gap:7px;border:1px solid #B4582E;background:#B4582E;color:#FFFDF8;
+  font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer;
+  transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
+.ra-mic:hover{background:#8F3F1F}
+.ra-mic:active{transform:scale(.97)}
+.ra-mic .ra-dot{width:9px;height:9px;border-radius:50%;background:#FFFDF8;opacity:.9}
+.ra-mic.on{background:#8F3F1F;box-shadow:0 0 0 4px rgba(180,88,46,.14)}
+.ra-mic.on .ra-dot{background:#FFD9C7;animation:raPulse 1s infinite}
+@keyframes raPulse{0%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}100%{opacity:1;transform:scale(1)}}
+.ra-btn{border:1px solid #E3D7C0;background:#FFFDF8;color:#3A2E26;font-size:13px;padding:8px 12px;
+  border-radius:999px;cursor:pointer}
+.ra-btn:hover:not(:disabled){border-color:#C9B79A;background:#FBF3E6}
+.ra-btn:disabled{opacity:.42;cursor:default}
+.ra-btn.ghost{color:#8A7663}
+.ra-clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;color:#8A7663}
+.ra-cmp{margin-top:9px;font-size:12.5px;color:#4E5430;background:#EFF2E2;border:1px solid #DDE3C6;
+  border-radius:9px;padding:7px 10px;line-height:1.55}
+.ra-cmp b{color:#3E4426}
+.ra-stars{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ra-q{font-size:12px;color:#8A7663}
+.ra-star-set{display:inline-flex;gap:2px}
+.ra-star-set button{border:0;background:none;font-size:19px;line-height:1;color:#D8C9AE;cursor:pointer;padding:1px 2px;
+  transition:transform .1s ease,color .12s ease}
+.ra-star-set button:hover{transform:translateY(-1px)}
+.ra-star-set button.on{color:#D9A21B}
+.ra-star-tip{font-size:12px;color:#8A7663}
+.ra-note{margin-top:7px;font-size:11.5px;color:#A08E7B}
+
 </style>
 
 
@@ -71318,6 +71355,28 @@ function renderListenView(ep){
 
 
 
+        <div class="ra-box" id="raBox">
+          <div class="ra-head">
+            <span class="ra-tag">🎤 跟读</span>
+            <span class="ra-tip" id="raTip">先听原声 → 再录一遍 → AB 对照</span>
+          </div>
+          <div class="ra-row">
+            <button class="ra-mic" id="raMic" data-ra="rec" type="button"><span class="ra-dot"></span><span id="raMicTxt">录音</span></button>
+            <button class="ra-btn" data-ra="orig" type="button">🔊 原声</button>
+            <button class="ra-btn" id="raMine" data-ra="mine" type="button" disabled>▶ 我的</button>
+            <button class="ra-btn ghost" id="raClear" data-ra="clear" type="button" disabled>清空</button>
+            <span class="ra-clock" id="raClock">0.0s</span>
+          </div>
+          <div class="ra-cmp" id="raCmp" hidden></div>
+          <div class="ra-stars">
+            <span class="ra-q">自评</span>
+            <span class="ra-star-set" id="raStars">
+              <button data-ra="star" data-v="1" type="button">★</button><button data-ra="star" data-v="2" type="button">★</button><button data-ra="star" data-v="3" type="button">★</button><button data-ra="star" data-v="4" type="button">★</button><button data-ra="star" data-v="5" type="button">★</button>
+            </span>
+            <span class="ra-star-tip" id="raStarTip"></span>
+          </div>
+          <div class="ra-note">录音只在本机处理，不上传服务器；建议戴耳机，避免外放回声。</div>
+
         <div class="nav-row">
 
 
@@ -72150,7 +72209,7 @@ function showCur(ep, lines){
 
 
 
-      ? `<div class="note-title">📌 重点表达 & 地道短语</div><ul>${curVocab.map(v=>`<li><b>${esc(v.e)}</b> — ${esc(v.m)}：${esc(v.d)}${(Array.isArray(v.exs)&&v.exs.length)?v.exs.map((x,i)=>`<div class="v-ex">💬 ${esc(x)}</div><div class="v-ex-zh">${esc((v.exZhs&&v.exZhs[i])||'')}</div>`).join(''):(v.ex?`<div class="v-ex">💬 ${esc(v.ex)}</div><div class="v-ex-zh">${esc(v.exZh||'')}</div>`:'')}</li>`).join('')}</ul>`
+      ? `<div class="note-title">📌 重点表达 & 地道短语</div><ul>${curVocab.map(v=>`<li><b>${esc(v.e)}</b> — ${esc(v.m)}：${esc(v.d)}${(Array.isArray(v.exs)&&v.exs.length)?v.exs.slice(0,1).map((x,i)=>`<div class="v-ex">💬 ${esc(x)}</div><div class="v-ex-zh">${esc((v.exZhs&&v.exZhs[0])||'')}</div>`).join(''):(v.ex?`<div class="v-ex">💬 ${esc(v.ex)}</div><div class="v-ex-zh">${esc(v.exZh||'')}</div>`:'')}</li>`).join('')}</ul>`
 
 
 
@@ -76502,6 +76561,178 @@ viewHome();
 
 
 
+<script>
+/* ===== 跟读条：录音 + AB 对照 + 自评，全部本地处理 ===== */
+(function(){
+  var TIPS={1:'还生硬，多听两遍再录',2:'能跟上，重音再稳一点',3:'流畅，个别连读还可以更顺',4:'很接近原声',5:'几乎是母语节奏'};
+  var rec=null, stream=null, chunks=[], blobUrl=null, startedAt=0, rafId=0, hardStop=0, mineSeconds=0, discard=false;
+
+  function q(id){ return document.getElementById(id); }
+  function key(){
+    var no=q('lcNo'); if(!no) return 'ra:na';
+    var m=/EPISODIO\s+(\d+).*?FRASE\s+(\d+)/.exec(no.textContent||'');
+    return m?('ra:'+parseInt(m[1],10)+':'+parseInt(m[2],10)):'ra:na';
+  }
+  function epIdx(){
+    var no=q('lcNo'); var m=no?/EPISODIO\s+(\d+).*?FRASE\s+(\d+)/.exec(no.textContent||''):null;
+    return m?[parseInt(m[1],10),parseInt(m[2],10)-1]:null;
+  }
+  function origLen(){
+    var p=epIdx(); if(!p) return 0;
+    try{ var seg=TS[p[0]][p[1]]; return seg?(seg[1]-seg[0]):0; }catch(e){ return 0; }
+  }
+  function fmt(s){ return (Math.round(s*10)/10).toFixed(1)+'s'; }
+  function tip(txt,warn){
+    var el=q('raTip'); if(!el) return;
+    el.textContent=txt; el.className='ra-tip'+(warn?' warn':'');
+  }
+  function paintStars(){
+    var box=q('raStars'); if(!box) return;
+    var v=parseInt(localStorage.getItem(key())||'0',10)||0;
+    Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
+      b.classList.toggle('on', parseInt(b.dataset.v,10)<=v);
+    });
+    q('raStarTip').textContent=v?TIPS[v]:'';
+  }
+  function stopStream(){
+    if(stream){ stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); stream=null; }
+  }
+  function resetUI(){
+    var mic=q('raMic'); if(!mic) return;
+    mic.classList.remove('on'); q('raMicTxt').textContent='录音';
+    q('raClock').textContent='0.0s';
+    cancelAnimationFrame(rafId); clearTimeout(hardStop);
+  }
+  function tick(){
+    if(!startedAt) return;
+    var s=(performance.now()-startedAt)/1000;
+    var c=q('raClock'); if(c) c.textContent=fmt(s);
+    rafId=requestAnimationFrame(tick);
+  }
+  function finish(blob, seconds){
+    mineSeconds=seconds;
+    if(blobUrl){ try{URL.revokeObjectURL(blobUrl);}catch(e){} }
+    blobUrl=URL.createObjectURL(blob);
+    q('raMine').disabled=false; q('raClear').disabled=false;
+    var orig=origLen(), cmp=q('raCmp');
+    if(orig>0){
+      var d=seconds-orig;
+      var verdict = Math.abs(d)<=0.35 ? '节奏和原句很接近' :
+        (d>0 ? '比原句慢 '+fmt(Math.abs(d))+'，试着跟上语速' : '比原句快 '+fmt(Math.abs(d))+'，注意别吞音');
+      cmp.innerHTML='原句 <b>'+fmt(orig)+'</b> · 你 <b>'+fmt(seconds)+'</b> — '+verdict;
+    }else{
+      cmp.innerHTML='你的录音 <b>'+fmt(seconds)+'</b>，点「我的」和原声对照着听';
+    }
+    cmp.hidden=false;
+    tip('录好了，点「我的」和原声来回对照');
+  }
+  async function startRec(){
+    if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+      tip('当前环境不支持录音：请用 https 打开，或换 Chrome / Edge',true); return;
+    }
+    if(rec && rec.state==='recording') return;
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    }catch(err){
+      var n=err&&err.name||'';
+      tip(n==='NotAllowedError'?'麦克风被拒绝：请在地址栏左侧的权限里允许麦克风':
+          n==='NotFoundError'?'没有找到麦克风设备':
+          '录音启动失败：'+(n||'未知错误'),true);
+      return;
+    }
+    document.querySelectorAll('video,audio').forEach(function(m){ try{m.pause();}catch(e){} });
+    chunks=[];
+    var mt='';
+    ['audio/webm;codecs=opus','audio/webm','audio/mp4'].forEach(function(x){
+      if(!mt && window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)) mt=x;
+    });
+    try{ rec = mt? new MediaRecorder(stream,{mimeType:mt}) : new MediaRecorder(stream); }
+    catch(e){ tip('这个浏览器不支持录音编码',true); stopStream(); return; }
+    rec.ondataavailable=function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+    rec.onstop=function(){
+      if(discard){ discard=false; startedAt=0; resetUI(); stopStream(); chunks=[]; return; }
+      var secs=(performance.now()-startedAt)/1000;
+      startedAt=0; resetUI(); stopStream();
+      var blob=new Blob(chunks,{type: rec.mimeType||'audio/webm'});
+      chunks=[];
+      if(blob.size>0) finish(blob, secs);
+      else tip('没有录到声音，检查一下麦克风',true);
+    };
+    rec.start(120);
+    startedAt=performance.now(); tick();
+    q('raMic').classList.add('on'); q('raMicTxt').textContent='停止';
+    tip('正在录音…再点一次停止（最长 20 秒）');
+    hardStop=setTimeout(function(){ if(rec && rec.state==='recording') rec.stop(); },20000);
+  }
+  function stopRec(){ if(rec && rec.state==='recording'){ rec.stop(); } }
+
+  document.addEventListener('click', function(e){
+    var b=e.target.closest?e.target.closest('[data-ra]'):null;
+    if(b){
+      var a=b.dataset.ra;
+      if(a==='rec'){ if(rec && rec.state==='recording') stopRec(); else startRec(); }
+      else if(a==='orig'){
+        if(rec && rec.state==='recording') stopRec();
+        var p=q('jtPlay'); if(p) p.click();
+        tip('原声播放中，听完就录一遍');
+      }
+      else if(a==='mine'){
+        if(!blobUrl) return;
+        try{ new Audio(blobUrl).play(); }catch(err){ tip('播放失败：'+err.message,true); }
+      }
+      else if(a==='clear'){
+        if(blobUrl){ try{URL.revokeObjectURL(blobUrl);}catch(err){} blobUrl=null; }
+        q('raMine').disabled=true; q('raClear').disabled=true;
+        q('raCmp').hidden=true; q('raClock').textContent='0.0s';
+        tip('已清空，可以重新录');
+      }
+      else if(a==='star'){
+        var v=parseInt(b.dataset.v,10);
+        localStorage.setItem(key(), String(v));
+        paintStars();
+      }
+      e.preventDefault();
+      return;
+    }
+    if(e.target.closest && e.target.closest('#jtNext,#jtPrev')){
+      if(rec && rec.state==='recording'){ discard=true; stopRec(); }
+    }
+  }, true);
+
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Escape' && rec && rec.state==='recording') stopRec();
+  });
+
+  function resetState(){
+    if(rec && rec.state==='recording'){ discard=true; stopRec(); }
+    if(blobUrl){ try{URL.revokeObjectURL(blobUrl);}catch(e){} blobUrl=null; }
+    mineSeconds=0;
+    var m=q('raMine'), c=q('raClear'), cmp=q('raCmp');
+    if(m) m.disabled=true;
+    if(c) c.disabled=true;
+    if(cmp){ cmp.hidden=true; cmp.innerHTML=''; }
+    var cl=q('raClock'); if(cl) cl.textContent='0.0s';
+    var mic=q('raMic');
+    if(mic){ mic.classList.remove('on'); q('raMicTxt').textContent='录音'; }
+    tip('先听原声 → 再录一遍 → AB 对照');
+  }
+  function boot(){
+    var lc=document.getElementById('lcNo');
+    if(!lc) return;
+    paintStars();
+    if(!blobUrl){ var m=q('raMine'); if(m) m.disabled=true; }
+    if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+      tip('这个打开方式不支持录音（需要 https）',true);
+    }
+  }
+  var lastKey='';
+  setInterval(function(){
+    if(!document.getElementById('raBox')) return;
+    var k=key();
+    if(k!==lastKey){ lastKey=k; resetState(); boot(); }
+  }, 350);
+})();
+</script>
 </body>
 
 
