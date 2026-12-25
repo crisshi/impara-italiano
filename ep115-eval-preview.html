@@ -58993,6 +58993,33 @@ const LESSONS = {
 
 
 
+
+/* EP115 低难度合并：2 星，按 2–4 句一段；只改这一期，不动其它期 */
+(function(){
+  var G=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18],[19,20],[21]];
+  var L=LESSONS[115], S=L&&L.sent, T=TS[115], W=WTS[115];
+  if(!S||!T||!W) return;
+  var gs=[], gt=[], gw=[];
+  for(var gi=0;gi<G.length;gi++){
+    var ids=G[gi], its=[], zhs=[], tw=[];
+    for(var k=0;k<ids.length;k++){
+      var x=S[ids[k]-1]; if(!x) continue;
+      its.push(x.it); zhs.push(x.zh);
+      var w=W[ids[k]-1]||[];
+      for(var q=0;q<w.length;q++) tw.push(w[q]);
+    }
+    if(!its.length) continue;
+    gs.push({it:its.join(' '), zh:zhs.join(' ')});
+    gt.push([T[ids[0]-1][0], T[ids[ids.length-1]-1][1]]);
+    gw.push(tw);
+  }
+  L.sent=gs; TS[115]=gt; WTS[115]=gw;
+  L.segCounts=G.map(function(x){return x.length;});
+  L.zh=gs.map(function(x){return x.zh;}).join(' ');
+  L.it=gs.map(function(x){return x.it;}).join(' ');
+  if(L.desc) L.desc=L.desc.replace('全片 21 句 102 词','全片 7 段（21 句）102 词');
+})();
+
 /* ============ 状态 ============ */
 
 
@@ -72024,7 +72051,7 @@ function renderListenView(ep){
 
 
 
-          <span class="lc-role">🎧 精听 · 听一句 · 跟一句</span>
+          <span class="lc-role">🎧 精听 · 听一段 · 跟一段</span>
 
 
 
@@ -72216,7 +72243,7 @@ function renderListenView(ep){
 
 
 
-          <div class="wave"><span>点击播放本句（视频原声）· 逐词点击可发音</span><b id="jtLabel">FRASE ${curIdx+1}</b></div>
+          <div class="wave"><span>点击播放本段（视频原声）· 逐词点击可发音</span><b id="jtLabel">FRASE ${curIdx+1}</b></div>
 
 
 
@@ -72558,7 +72585,7 @@ function renderListenView(ep){
 
 
 
-        <h4>逐句列表 · 点击跳转</h4>
+        <h4>分段列表 · 点击跳转</h4>
 
 
 
@@ -77587,13 +77614,13 @@ viewHome();
     return {duration:total,lead:lead,speech:speech,speechRatio:speechRatio,
       pauses:pauses,longest:longest,dbfs:dbfs};
   }
-  function shortAdvice(a, orig){
+  function shortAdvice(a, orig, extra, multi){
     var ratio=a.duration/Math.max(orig,0.1);
-    if(a.pauses.length>=2) return '先跟原声连一遍。';
+    if(extra>0) return '句子之间别多停。';
     if(a.lead>0.35) return '听到第一个音就起。';
     if(ratio>1.18) return a.pauses.length?'先删多余停顿。':'每个词读短一点。';
     if(ratio<0.86) return '注意双辅音和长元音。';
-    if(a.speechRatio<0.5) return '把词串成一条线。';
+    if(!multi && a.speechRatio<0.5) return '把词串成一条线。';
     if(a.dbfs<-32) return '离麦克风近一点。';
     return '节奏不错，句尾别拖。';
   }
@@ -77601,10 +77628,14 @@ viewHome();
     var cmp=q('raCmp'); if(!cmp) return;
     var d=visibleDelta(a.duration,orig);
     var verdict=Math.abs(d)<=0.3?'时长接近':(d>0?'慢 '+fmt(d):'快 '+fmt(-d));
+    var L=LESSONS[115];
+    var parts=(L&&L.segCounts&&L.segCounts[curIdx])?L.segCounts[curIdx]:1;
+    var exp=Math.max(0,parts-1);
+    var extra=Math.max(0,a.pauses.length-exp-1);
     var fact='';
-    if(a.pauses.length) fact='断了 '+a.pauses.length+' 次';
+    if(extra>0) fact='多断了 '+extra+' 次';
     else if(a.lead>0.35) fact='开口晚 '+fmt(a.lead);
-    var sub=(fact?fact+'；':'')+shortAdvice(a,orig);
+    var sub=(fact?fact+'；':'')+shortAdvice(a,orig,extra,parts>1);
     cmp.innerHTML='<div class="ra-cmp-main">原句 <b>'+fmt(orig)+'</b> · 你 <b>'+fmt(seconds)+'</b> — '+verdict+'</div>'+
       '<div class="ra-cmp-sub">'+sub+'</div>';
   }
