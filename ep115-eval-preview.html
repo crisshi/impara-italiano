@@ -77601,10 +77601,10 @@ viewHome();
     var cmp=q('raCmp'); if(!cmp) return;
     var d=visibleDelta(a.duration,orig);
     var verdict=Math.abs(d)<=0.3?'时长接近':(d>0?'慢 '+fmt(d):'快 '+fmt(-d));
-    var bits=[];
-    if(a.pauses.length) bits.push('断了 '+a.pauses.length+' 次');
-    if(a.lead>0.35) bits.push('开口晚 '+fmt(a.lead));
-    var sub=(bits.length?bits.slice(0,2).join(' · ')+'；':'')+shortAdvice(a,orig);
+    var fact='';
+    if(a.pauses.length) fact='断了 '+a.pauses.length+' 次';
+    else if(a.lead>0.35) fact='开口晚 '+fmt(a.lead);
+    var sub=(fact?fact+'；':'')+shortAdvice(a,orig);
     cmp.innerHTML='<div class="ra-cmp-main">原句 <b>'+fmt(orig)+'</b> · 你 <b>'+fmt(seconds)+'</b> — '+verdict+'</div>'+
       '<div class="ra-cmp-sub">'+sub+'</div>';
   }
