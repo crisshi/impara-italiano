@@ -77604,8 +77604,6 @@ viewHome();
     var bits=[];
     if(a.pauses.length) bits.push('断了 '+a.pauses.length+' 次');
     if(a.lead>0.35) bits.push('开口晚 '+fmt(a.lead));
-    if(!bits.length && a.speechRatio<0.5) bits.push('发声 '+pct(a.speechRatio));
-    if(!bits.length && a.dbfs<-32) bits.push('音量偏小');
     var sub=(bits.length?bits.slice(0,2).join(' · ')+'；':'')+shortAdvice(a,orig);
     cmp.innerHTML='<div class="ra-cmp-main">原句 <b>'+fmt(orig)+'</b> · 你 <b>'+fmt(seconds)+'</b> — '+verdict+'</div>'+
       '<div class="ra-cmp-sub">'+sub+'</div>';
