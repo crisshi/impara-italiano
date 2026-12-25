@@ -19050,32 +19050,10 @@
 .ra-btn:disabled{opacity:.42;cursor:default}
 .ra-btn.ghost{color:#8A7663}
 .ra-clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;color:#8A7663}
-.ra-cmp{margin-top:9px;font-size:12.5px;color:#4E5430;background:#F3F4E8;border:1px solid #DDE3C6;
-  border-radius:11px;padding:10px 11px 9px;line-height:1.5}
-.ra-cmp-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ra-cmp-title{font-size:12px;font-weight:700;letter-spacing:.03em;color:#5F6A3A}
-.ra-score{display:inline-flex;align-items:baseline;gap:2px;font-weight:800;font-size:20px;line-height:1;color:#5C7A3A}
-.ra-score small{font-size:10px;font-weight:600;color:#8A966B}
-.ra-score.mid{color:#B07A25}
-.ra-score.low{color:#B4582E}
-.ra-verdict{margin-top:2px;font-size:12.5px;font-weight:600;color:#3E4426}
-.ra-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:8px}
-.ra-metrics span{background:#FFFDF8;border:1px solid #E2E6D2;border-radius:7px;padding:4px 6px;min-width:0}
-.ra-metrics i{display:block;font-style:normal;font-size:10px;color:#8A966B;line-height:1.2}
-.ra-metrics b{display:block;font-size:12px;color:#3E4426;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ra-timeline{margin-top:7px}
-.ra-bar{position:relative;height:9px;background:#E3E6D5;border-radius:999px}
-.ra-bar-in{display:flex;height:9px;border-radius:999px;overflow:hidden}
-.ra-seg{display:block;height:9px;background:#C98A5E}
-.ra-seg.off{background:#DDE0D0}
-.ra-mark{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1px dashed #6E7A45}
-.ra-legend{display:flex;justify-content:space-between;margin-top:3px;font-size:10px;color:#8A966B}
-.ra-targets{margin-top:5px;font-size:10.5px;color:#7C875C;line-height:1.45}
-.ra-advice{margin-top:7px;padding-top:6px;border-top:1px solid #E2E6D2;font-size:12px;line-height:1.55}
-.ra-advice p{margin:2px 0}
-.ra-advice b{color:#8F3F1F;margin-right:3px}
-.ra-disclaim{margin-top:4px;font-size:10.5px;color:#8A966B}
-@media (max-width:680px){.ra-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ra-cmp{margin-top:9px;font-size:12.5px;color:#4E5430;background:#EFF2E2;border:1px solid #DDE3C6;
+  border-radius:9px;padding:7px 10px;line-height:1.55}
+.ra-cmp-main b{color:#3E4426}
+.ra-cmp-sub{margin-top:2px;font-size:12px;color:#7A6854}
 .ra-stars{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
 .ra-q{font-size:12px;color:#8A7663}
 .ra-star-set{display:inline-flex;gap:2px}
@@ -77556,30 +77534,9 @@ viewHome();
     var c=q('raClock'); if(c) c.textContent=fmt(s);
     rafId=requestAnimationFrame(tick);
   }
-  function dbTxt(v){ return (v>=0?'+':'')+v.toFixed(0)+' dB'; }
   function pct(v){ return Math.round(v*100)+'%'; }
   function sec1(v){ return Math.round(v*10)/10; }
   function visibleDelta(a,b){ return Math.round((sec1(a)-sec1(b))*10)/10; }
-  function sentenceText(){
-    var f=q('itFull');
-    return f?f.innerText.replace(/\s+/g,' ').trim():'';
-  }
-  function buildAdvice(a, orig){
-    var tips=[], txt=sentenceText(), ratio=a.duration/Math.max(orig,0.1);
-    if(a.lead>0.35) tips.push('开口晚了 '+fmt(a.lead)+'：听到原声第一个音就起，不要等整句。');
-    if(a.pauses.length>1) tips.push('中间断了 '+a.pauses.length+' 次（最长 '+fmt(a.longest)+'）：先按 0.9× 连一遍，把断点并掉。');
-    else if(a.speechRatio<0.58) tips.push('有效发声只占 '+pct(a.speechRatio)+'：停顿偏多，试着把词串成一条线。');
-    if(ratio>1.18) tips.push('总时长多了 '+fmt(Math.abs(visibleDelta(a.duration,orig)))+'：先删多余停顿，再把每个词读短一点。');
-    else if(ratio<0.86) tips.push('总时长少了 '+fmt(Math.abs(visibleDelta(a.duration,orig)))+'：注意双辅音和长元音，词尾不要吞。');
-    if(a.dbfs<-32) tips.push('音量偏小（'+dbTxt(a.dbfs)+'）：离麦克风近 5–10 cm，句尾也别掉音量。');
-    else if(a.dbfs>-8) tips.push('音量偏大（'+dbTxt(a.dbfs)+'）：离麦克风远一点，避免爆音。');
-    if(/\?/.test(txt)) tips.push('句尾是问句：最后一个词用升调，不要拖长。');
-    else if(/!/.test(txt)) tips.push('感叹句收干脆：重音放开头，句尾不要拖。');
-    var m=txt.match(/[A-Za-zÀ-ÿ]{9,}/);
-    if(m) tips.push('长词 “'+m[0]+'” 分音节读，重音只落一处，别逐音节蹦。');
-    if(!tips.length) tips.push('节奏已接近原句：下一步只抠一个长词的重音和句尾语调。');
-    return tips.slice(0,2);
-  }
   async function analyzeTake(blob, seconds, orig){
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC || !blob) return null;
@@ -77616,7 +77573,6 @@ viewHome();
     if(first<0) return {empty:true};
     var total=Math.max(seconds, buf.duration||0, 0.1);
     var lead=first*0.02;
-    var tail=Math.max(0,total-(last+1)*0.02);
     var speech=voiced*0.02;
     var speechRatio=Math.min(1,speech/total);
     var pauses=[], gap=0;
@@ -77628,59 +77584,31 @@ viewHome();
     var sq=0,vn=0;
     for(i=0;i<n;i++){ if(on[i]){ sq+=rms[i]*rms[i]; vn++; } }
     var dbfs=vn?10*Math.log10(Math.max(1e-8,sq/vn)):-60;
-    var ratio=total/Math.max(orig,0.1);
-    var score=100;
-    score-=Math.min(35, Math.abs(ratio-1)*55);
-    score-=Math.min(12, Math.max(0,lead-0.25)*30);
-    score-=Math.min(18, Math.max(0,pauses.length-1)*7);
-    score-=Math.min(15, Math.max(0,0.58-speechRatio)*70);
-    if(dbfs<-32) score-=Math.min(10,(-32-dbfs)*0.8);
-    if(dbfs>-8) score-=5;
-    score=Math.max(0,Math.min(100,Math.round(score)));
-    var B=48, buckets=[];
-    for(var b=0;b<B;b++){
-      var i0=Math.floor(b*n/B), i1=Math.max(i0+1,Math.floor((b+1)*n/B)), c=0;
-      for(i=i0;i<i1;i++) c+=on[i];
-      buckets.push(c/(i1-i0)>=0.35?1:0);
-    }
-    return {duration:total,lead:lead,tail:tail,speech:speech,speechRatio:speechRatio,
-      pauses:pauses,longest:longest,dbfs:dbfs,score:score,buckets:buckets,ratio:ratio};
+    return {duration:total,lead:lead,speech:speech,speechRatio:speechRatio,
+      pauses:pauses,longest:longest,dbfs:dbfs};
+  }
+  function shortAdvice(a, orig){
+    var ratio=a.duration/Math.max(orig,0.1);
+    if(a.pauses.length>=2) return '先跟原声连一遍。';
+    if(a.lead>0.35) return '听到第一个音就起。';
+    if(ratio>1.18) return a.pauses.length?'先删多余停顿。':'每个词读短一点。';
+    if(ratio<0.86) return '注意双辅音和长元音。';
+    if(a.speechRatio<0.5) return '把词串成一条线。';
+    if(a.dbfs<-32) return '离麦克风近一点。';
+    return '节奏不错，句尾别拖。';
   }
   function renderAnalysis(a, seconds, orig){
     var cmp=q('raCmp'); if(!cmp) return;
-    var score=a.score, band=score>=80?'':(score>=60?' mid':' low');
-    var delta=visibleDelta(a.duration,orig);
-    var speed=Math.abs(delta)<=0.3?'时长接近原句':(delta>0?'比原句慢 '+fmt(delta):'比原句快 '+fmt(-delta));
-    var verdict=speed+' · '+(score>=80?'节奏稳定':score>=60?'框架已跟上':'先对齐节奏');
-    var segs=[], cur=a.buckets[0], cnt=1;
-    for(var i=1;i<a.buckets.length;i++){
-      if(a.buckets[i]===cur) cnt++;
-      else { segs.push({on:cur,n:cnt}); cur=a.buckets[i]; cnt=1; }
-    }
-    segs.push({on:cur,n:cnt});
-    var max=Math.max(a.duration,orig,0.1);
-    var userPct=Math.min(100,a.duration/max*100);
-    var origPct=Math.min(100,orig/max*100);
-    var bars=segs.map(function(s){ return '<span class="ra-seg'+(s.on?'':' off')+'" style="flex:'+s.n+'"></span>'; }).join('');
-    var tips=buildAdvice(a, orig);
-    cmp.innerHTML=
-      '<div class="ra-cmp-head"><span class="ra-cmp-title">节奏贴合度</span>'+
-        '<span class="ra-score'+band+'">'+score+'<small>/100</small></span></div>'+
-      '<div class="ra-verdict">'+verdict+'</div>'+
-      '<div class="ra-metrics">'+
-        '<span><i>原句</i><b>'+fmt(orig)+'</b></span>'+
-        '<span><i>你的</i><b>'+fmt(seconds)+'</b></span>'+
-        '<span><i>开口</i><b>'+fmt(a.lead)+'</b></span>'+
-        '<span><i>停顿</i><b>'+a.pauses.length+' 次</b></span>'+
-        '<span><i>发声</i><b>'+pct(a.speechRatio)+'</b></span>'+
-        '<span><i>音量</i><b>'+dbTxt(a.dbfs)+'</b></span>'+
-      '</div>'+
-      '<div class="ra-timeline"><div class="ra-bar"><div class="ra-bar-in" style="width:'+userPct.toFixed(2)+'%">'+bars+'</div>'+
-        '<i class="ra-mark" style="left:'+origPct.toFixed(2)+'%"></i></div>'+
-        '<div class="ra-legend"><span>你的录音结构</span><span>虚线 = 原句长度</span></div></div>'+
-      '<div class="ra-targets">参考：开口 &lt;0.3s · 停顿 ≤1 次 · 发声 &gt;60% · 音量 -18~-12 dB</div>'+
-      '<div class="ra-advice">'+tips.map(function(t,i){return '<p><b>'+(i?'②':'①')+'</b>'+t+'</p>';}).join('')+
-        '<p class="ra-disclaim">评分只反映节奏、停顿与音量，不判断单音是否标准。</p></div>';
+    var d=visibleDelta(a.duration,orig);
+    var verdict=Math.abs(d)<=0.3?'时长接近':(d>0?'慢 '+fmt(d):'快 '+fmt(-d));
+    var bits=[];
+    if(a.pauses.length) bits.push('断了 '+a.pauses.length+' 次');
+    if(a.lead>0.35) bits.push('开口晚 '+fmt(a.lead));
+    if(!bits.length && a.speechRatio<0.5) bits.push('发声 '+pct(a.speechRatio));
+    if(!bits.length && a.dbfs<-32) bits.push('音量偏小');
+    var sub=(bits.length?bits.slice(0,2).join(' · ')+'；':'')+shortAdvice(a,orig);
+    cmp.innerHTML='<div class="ra-cmp-main">原句 <b>'+fmt(orig)+'</b> · 你 <b>'+fmt(seconds)+'</b> — '+verdict+'</div>'+
+      '<div class="ra-cmp-sub">'+sub+'</div>';
   }
   async function finish(blob, seconds){
     mineSeconds=seconds;
@@ -77695,14 +77623,14 @@ viewHome();
       if(a && !a.empty){ renderAnalysis(a, seconds, orig); }
       else{
         var d=visibleDelta(seconds,orig);
-        var verdict=Math.abs(d)<=0.35?'节奏和原句很接近':(d>0?'比原句慢 '+fmt(Math.abs(d)):'比原句快 '+fmt(Math.abs(d)));
-        cmp.innerHTML='原句 <b>'+fmt(orig)+'</b> · 你 <b>'+fmt(seconds)+'</b> — '+verdict+'；这次没能读取停顿，点「我的」重点听句尾。';
+        var verdict=Math.abs(d)<=0.3?'时长接近':(d>0?'慢 '+fmt(d):'快 '+fmt(-d));
+        cmp.innerHTML='原句 <b>'+fmt(orig)+'</b> · 你 <b>'+fmt(seconds)+'</b> — '+verdict+'<div class="ra-cmp-sub">这次没能读取停顿，点「我的」重点听句尾。</div>';
       }
     }else{
       cmp.innerHTML='你的录音 <b>'+fmt(seconds)+'</b>，点「我的」和原声对照着听';
     }
     cmp.hidden=false;
-    tip('录好了：先看节奏，再点「我的」和原声对照');
+    tip('录好了，点「我的」和原声来回对照');
   }
   async function startRec(){
     if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
